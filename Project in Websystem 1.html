@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Product Listing</title>
+<style>
+body {
+     font-family: Arial, sans-serif;
+     display: flex;
+   gap: 20px;
+   padding: 20px;
+}
+
+/* Product Section */
+  .products {
+    width: 70%;
+    padding: 20px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+  }
+
+  .card {
+    border: 1px solid #ccc;
+    padding: 15px;
+    text-align: center;
+    border-radius: 10px;
+  }
+
+  .card button {
+    margin-top: 10px;
+    padding: 5px 10px;
+    cursor: pointer;
+  }
+
+  /* Cart Section */
+  .cart {
+    width: 50%;
+    border-left: 2px solid #ddd;
+    padding: 20px;
+  }
+
+  .cart h2 {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .badge {
+    background: black;
+    color: white;
+    padding: 3px 8px;
+    border-radius: 50%;
+  }
+
+  .cart-item {
+    border-bottom: 1px solid #ccc;
+    padding: 10px 0;
+  }
+
+  .cart-item button {
+    margin: 2px;
+  }
+
+  .empty {
+    color: gray;
+  }
+
+  .total {
+    font-weight: bold;
+    margin-top: 10px;
+  }
+
+</style>
+</head>
+<body>
+
+<!-- PRODUCTS -->
+<div class="products" id="productList"></div>
+
+<!-- CART -->
+<div class="cart">
+  <h2>Cart <span class="badge" id="cartCount">0</span></h2>
+  <div id="cartItems"></div>
+  <p class="total">Total: ₱<span id="cartTotal">0</span></p>
+  <button onclick="clearCart()">Clear Cart</button>
+  <button onclick="checkout()">Checkout</button>
+</div>
+
+<script>
+const products = [
+  { id: 1, name: "Phone 📱", price: 7000 },
+  { id: 2, name: "Headphones 🎧", price: 2000 },
+  { id: 3, name: "Laptop 💻", price: 20000 },
+  { id: 4, name: "Shoes 👟", price: 5000 },
+  { id: 5, name: "Watch ⌚", price: 1000 },
+  { id: 6, name: "Hat 🧢", price: 500 }
+]
+
+let cart = JSON.parse(localStorage.getItem("cart")) || {};
+
+function saveCart() {
+  localStorage.setItem("cart", JSON.stringify(cart));
+}
+
+function renderProducts() {
+  const container = document.getElementById("productList");
+  container.innerHTML = "";
+
+  products.forEach(p => {
+    const inCart = cart[p.id];
+
+    container.innerHTML += `
+      <div class="card">
+        <div style="font-size:40px">${p.name.split(" ")[1]}</div>
+        <h3>${p.name}</h3>
+        <p>₱${p.price}</p>
+        <button onclick="addToCart(${p.id})" ${inCart ? "disabled" : ""}>
+          ${inCart ? "Already in Cart" : "Add to Cart"}
+        </button>
+      </div>
+    `;
+  });
+}
+
+function addToCart(id) {
+  if (!cart[id]) {
+    const product = products.find(p => p.id === id);
+    cart[id] = { ...product, qty: 1 };
+  }
+  update();
+}
+
+function increaseQty(id) {
+  cart[id].qty++;
+  update();
+}
+
+function decreaseQty(id) {
+  cart[id].qty--;
+  if (cart[id].qty <= 0) delete cart[id];
+  update();
+}
+
+function removeItem(id) {
+  delete cart[id];
+  update();
+}
+
+function clearCart() {
+  cart = {};
+  update();
+}
+
+function checkout() {
+  alert("Checkout successful!");
+}
+
+function renderCart() {
+  const container = document.getElementById("cartItems");
+  const totalEl = document.getElementById("cartTotal");
+  const countEl = document.getElementById("cartCount");
+
+  container.innerHTML = "";
+
+  let total = 0;
+  let count = 0;
+
+  const items = Object.values(cart);
+
+  if (items.length === 0) {
+    container.innerHTML = "<p class='empty'>Cart is empty</p>";
+  }
+
+  items.forEach(item => {
+    const subtotal = item.price * item.qty;
+    total += subtotal;
+    count += item.qty;
+
+    container.innerHTML += `
+      <div class="cart-item">
+        <strong>${item.name}</strong><br>
+        ₱${item.price} × ${item.qty} = ₱${subtotal}<br>
+        <button onclick="increaseQty(${item.id})">+</button>
+        <button onclick="decreaseQty(${item.id})">-</button>
+        <button onclick="removeItem(${item.id})">Remove</button>
+      </div>
+    `;
+  });
+
+  totalEl.textContent = total;
+  countEl.textContent = count;
+}
+
+function update() {
+  saveCart();
+  renderProducts();
+  renderCart();
+}
+
+update();
+</script>
+
+</body>
+</html>
